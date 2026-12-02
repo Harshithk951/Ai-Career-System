@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { ROLE_BLUEPRINTS } from "@/lib/career-catalog";
@@ -15,7 +16,11 @@ import {
   RoadmapMilestone,
 } from "@/types/career";
 
-const DATA_DIR = path.join(process.cwd(), "data");
+const DATA_DIR =
+  process.env.ATLAS_DB_DIR ??
+  (process.env.VERCEL
+    ? path.join(os.tmpdir(), "atlas-data")
+    : path.join(process.cwd(), "data"));
 const DB_PATH = path.join(DATA_DIR, "atlas.db");
 
 declare global {
