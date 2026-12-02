@@ -19,8 +19,8 @@ export type WorkspaceTab =
 interface FloatingNavProps {
   activeTab: WorkspaceTab;
   onSelectTab: (tab: WorkspaceTab) => void;
-  targetRoleTitle: string;
-  matchScore: number;
+  targetRoleTitle: string | null;
+  matchScore: number | null;
 }
 
 const NAV_ITEMS: Array<{
@@ -93,15 +93,28 @@ export function FloatingNav({
 
           {/* Right Status Pill + Mobile Morph Trigger */}
           <div className="flex items-center gap-2">
-            <div className="hidden lg:flex items-center gap-2 rounded-full bg-[#F6F3EC] px-3 py-1.5 border border-[#141311]/[0.07]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#2D5A43]" />
-              <span className="text-[11px] font-medium text-[#4A463E] max-w-[150px] truncate">
-                {targetRoleTitle}
-              </span>
-              <span className="font-mono-tabular text-[11px] font-medium text-[#141311]">
-                {matchScore}%
-              </span>
-            </div>
+            {targetRoleTitle ? (
+              <div className="hidden lg:flex items-center gap-2 rounded-full bg-[#F6F3EC] px-3 py-1.5 border border-[#141311]/[0.07]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#2D5A43]" />
+                <span className="text-[11px] font-medium text-[#4A463E] max-w-[150px] truncate">
+                  {targetRoleTitle}
+                </span>
+                {matchScore !== null && (
+                  <span className="font-mono-tabular text-[11px] font-medium text-[#141311]">
+                    {matchScore}%
+                  </span>
+                )}
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => handleSelect("dossier")}
+                className="hidden lg:inline-flex items-center gap-2 rounded-full bg-[#F6F3EC] px-3 py-1.5 border border-[#141311]/[0.07] text-[11px] font-medium text-[#4A463E] hover:text-[#141311] cursor-pointer"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#C84B31]" />
+                <span>Setup Profile</span>
+              </button>
+            )}
 
             <button
               type="button"
@@ -162,7 +175,14 @@ export function FloatingNav({
             })}
           </div>
           <div className="rounded-2xl bg-[#EAE4D8]/80 p-4 text-xs text-[#4A463E]">
-            Active Target: <strong className="text-[#141311]">{targetRoleTitle}</strong> ({matchScore}% readiness)
+            {targetRoleTitle ? (
+              <>
+                Active Target: <strong className="text-[#141311]">{targetRoleTitle}</strong>
+                {matchScore !== null ? ` (${matchScore}% readiness)` : ""}
+              </>
+            ) : (
+              "Complete your profile in Dossier to calculate role matches."
+            )}
           </div>
         </div>
       )}

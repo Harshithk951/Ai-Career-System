@@ -18,7 +18,7 @@ import {
 interface StudioViewProps {
   mentorSession: MentorSession;
   interviews: MockInterviewRecord[];
-  targetMatch: CareerMatch;
+  targetMatch: CareerMatch | null;
   llmConfigured: boolean;
   onSendMessage: (message: string, mode: MentorMode) => Promise<void>;
   onSubmitInterview: (payload: {
@@ -95,9 +95,12 @@ export function StudioView({
   );
   const [interviewError, setInterviewError] = useState<string | null>(null);
 
+  const targetRoleSlug = targetMatch?.roleSlug ?? "ai-product-engineer";
+  const targetRoleTitle = targetMatch?.roleTitle ?? "General Engineering & Product";
+
   useEffect(() => {
     let active = true;
-    fetch(`/api/interview?roleSlug=${encodeURIComponent(targetMatch.roleSlug)}`)
+    fetch(`/api/interview?roleSlug=${encodeURIComponent(targetRoleSlug)}`)
       .then((r) => r.json())
       .then((data) => {
         if (active && Array.isArray(data.prompts)) {
@@ -109,7 +112,7 @@ export function StudioView({
     return () => {
       active = false;
     };
-  }, [targetMatch.roleSlug]);
+  }, [targetRoleSlug]);
 
   const activeModeMeta = MODES.find((m) => m.id === mode) ?? MODES[0];
   const currentPrompt = prompts[selectedPromptIdx] ?? {
@@ -139,7 +142,7 @@ export function StudioView({
     setGrading(true);
     try {
       const result = await onSubmitInterview({
-        roleTitle: targetMatch.roleTitle,
+        roleTitle: targetRoleTitle,
         question: currentPrompt.question,
         category: currentPrompt.category,
         userAnswer,
@@ -159,22 +162,22 @@ export function StudioView({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="text-[10px] uppercase tracking-[0.2em] text-[#6E685C]">
-            AI Strategist & Interview Lab
+            Advisor & Interview Lab
           </span>
           <h1 className="font-display text-4xl sm:text-5xl text-[#141311] mt-1">
-            Executive Guidance Studio
+            AI Career Studio
           </h1>
         </div>
         <span className="rounded-full bg-[#EAE4D8] px-3.5 py-1.5 text-xs font-medium text-[#4A463E]">
           Engine:{" "}
           <strong className="text-[#141311]">
-            {llmConfigured ? "Live LLM + Dossier Context" : "Local Career Intelligence"}
+            {llmConfigured ? "Live LLM + Profile Context" : "Local Career Engine"}
           </strong>
         </span>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: AI Career Strategist */}
+        {/* Left: Career Advisor */}
         <DoubleBezel
           className="lg:col-span-7"
           coreClassName="p-6 sm:p-8 flex flex-col gap-5"
@@ -182,10 +185,12 @@ export function StudioView({
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#141311]/[0.08] pb-4">
             <div>
               <h2 className="font-display text-2xl text-[#141311]">
-                Career Strategist
+                Career Advisor
               </h2>
               <p className="text-xs text-[#6E685C]">
-                Grounded in your dossier, skill gaps, and active {targetMatch.roleTitle} roadmap.
+                {targetMatch
+                  ? `Context: ${targetRoleTitle} target & active roadmap.`
+                  : "Ask about transition strategy, resume bullets, or offer negotiation."}
               </p>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -208,6 +213,11 @@ export function StudioView({
 
           {/* Messages */}
           <div className="space-y-4 max-h-[440px] overflow-y-auto pr-1">
+            {mentorSession.messages.length === 0 && (
+              <div className="rounded-2xl bg-[#F6F3EC] p-5 border border-[#141311]/[0.07] text-xs text-[#4A463E]">
+                No messages yet. Pick a quick prompt below or ask a specific question about your target role, resume, or compensation.
+              </div>
+            )}
             {mentorSession.messages.map((msg) => (
               <div
                 key={msg.id}
@@ -333,7 +343,7 @@ export function StudioView({
 
           <div className="rounded-2xl bg-[#F6F3EC] p-4 border border-[#141311]/[0.08]">
             <div className="text-[10px] uppercase tracking-[0.18em] text-[#C84B31]">
-              {currentPrompt.category} Prompt · {targetMatch.roleTitle}
+              {currentPrompt.category} Prompt · {targetRoleTitle}
             </div>
             <p className="text-sm font-medium text-[#141311] mt-1.5 leading-relaxed">
               {currentPrompt.question}

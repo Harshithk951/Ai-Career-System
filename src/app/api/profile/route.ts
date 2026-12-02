@@ -1,7 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { extractSkillsFromResumeAsync } from "@/lib/career-engine";
-import { getActiveProfile, updateProfileAndRecompute } from "@/lib/db";
+import {
+  getActiveProfile,
+  resetWorkspace,
+  updateProfileAndRecompute,
+} from "@/lib/db";
 import { CareerProfile } from "@/types/career";
+
+export async function DELETE() {
+  const data = resetWorkspace();
+  return NextResponse.json(data);
+}
 
 export async function PUT(req: NextRequest) {
   try {

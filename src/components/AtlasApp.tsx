@@ -42,7 +42,7 @@ export function AtlasApp({ initialData }: AtlasAppProps) {
     null
   );
 
-  const targetMatch = matches.find((m) => m.isTarget) ?? matches[0];
+  const targetMatch = matches.find((m) => m.isTarget) ?? matches[0] ?? null;
 
   const handleSaveProfile = async (
     updates: Partial<CareerProfile> & { parseResume?: boolean }
@@ -61,6 +61,22 @@ export function AtlasApp({ initialData }: AtlasAppProps) {
       };
       setProfile(data.profile);
       setMatches(data.matches);
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const handleResetProfile = async () => {
+    setSavingProfile(true);
+    try {
+      const res = await fetch("/api/profile", { method: "DELETE" });
+      if (!res.ok) throw new Error("Failed to reset profile");
+      const data = (await res.json()) as WorkspaceBootstrap;
+      setProfile(data.profile);
+      setMatches(data.matches);
+      setActiveRoadmap(data.activeRoadmap);
+      setMentorSession(data.mentorSession);
+      setInterviews(data.interviews);
     } finally {
       setSavingProfile(false);
     }
@@ -147,8 +163,8 @@ export function AtlasApp({ initialData }: AtlasAppProps) {
       <FloatingNav
         activeTab={activeTab}
         onSelectTab={setActiveTab}
-        targetRoleTitle={targetMatch?.roleTitle ?? "AI Product Engineer"}
-        matchScore={targetMatch?.matchScore ?? 85}
+        targetRoleTitle={targetMatch?.roleTitle ?? null}
+        matchScore={targetMatch ? targetMatch.matchScore : null}
       />
 
       <main className="mx-auto max-w-6xl px-4 pt-10 sm:pt-14">
@@ -167,6 +183,7 @@ export function AtlasApp({ initialData }: AtlasAppProps) {
             key={profile.updatedAt}
             profile={profile}
             onSaveProfile={handleSaveProfile}
+            onResetProfile={handleResetProfile}
             saving={savingProfile}
           />
         )}
@@ -188,7 +205,7 @@ export function AtlasApp({ initialData }: AtlasAppProps) {
           />
         )}
 
-        {activeTab === "studio" && targetMatch && (
+        {activeTab === "studio" && (
           <StudioView
             mentorSession={mentorSession}
             interviews={interviews}

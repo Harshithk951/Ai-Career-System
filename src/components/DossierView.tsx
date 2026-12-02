@@ -20,6 +20,7 @@ interface DossierViewProps {
   onSaveProfile: (
     updates: Partial<CareerProfile> & { parseResume?: boolean }
   ) => Promise<void>;
+  onResetProfile: () => Promise<void>;
   saving: boolean;
 }
 
@@ -50,6 +51,7 @@ const DIMENSION_META: Array<{
 export function DossierView({
   profile,
   onSaveProfile,
+  onResetProfile,
   saving,
 }: DossierViewProps) {
   const [fullName, setFullName] = useState(profile.fullName);
@@ -128,10 +130,10 @@ export function DossierView({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="text-[10px] uppercase tracking-[0.2em] text-[#6E685C]">
-            Diagnostic & Intake
+            Profile & Intake
           </span>
           <h1 className="font-display text-4xl sm:text-5xl text-[#141311] mt-1">
-            Career Dossier Calibration
+            Career Profile
           </h1>
         </div>
 
@@ -142,8 +144,16 @@ export function DossierView({
               {savedNotice}
             </span>
           )}
+          <button
+            type="button"
+            disabled={saving}
+            onClick={onResetProfile}
+            className="rounded-full px-4 py-2 text-xs font-medium text-[#6E685C] hover:text-[#C84B31] ring-1 ring-[#141311]/10 bg-[#FDFCF9] cursor-pointer transition-colors"
+          >
+            Reset Profile
+          </button>
           <KineticButton
-            label={saving ? "Recalculating..." : "Save & Recompute Matches"}
+            label={saving ? "Recalculating..." : "Save & Compute Matches"}
             disabled={saving}
             icon={<CheckIcon className="w-4 h-4" />}
             onClick={() => handleSave(false)}
@@ -335,6 +345,11 @@ export function DossierView({
             </div>
 
             <div className="space-y-2.5 max-h-[290px] overflow-y-auto pr-1">
+              {skills.length === 0 ? (
+                <p className="rounded-xl bg-[#F6F3EC] p-4 text-xs text-[#6E685C] text-center">
+                  No skills added yet. Paste your resume on the left or add skills above.
+                </p>
+              ) : null}
               {skills.map((skill, idx) => (
                 <div
                   key={`${skill.name}-${idx}`}

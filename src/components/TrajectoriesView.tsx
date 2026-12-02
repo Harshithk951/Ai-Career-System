@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { DoubleBezel, KineticButton } from "@/components/DoubleBezel";
 import { ArrowUpRightIcon, CheckIcon } from "@/components/Icons";
 import { SkillCartography } from "@/components/SkillCartography";
+import { ROLE_BLUEPRINTS } from "@/lib/career-catalog";
 import { CareerMatch, DimensionsMap } from "@/types/career";
 
 interface TrajectoriesViewProps {
@@ -19,18 +20,44 @@ export function TrajectoriesView({
   onAdoptRole,
   switchingSlug,
 }: TrajectoriesViewProps) {
+  const hasPersonalMatches = matches.length > 0;
+  const displayTracks: CareerMatch[] = hasPersonalMatches
+    ? matches
+    : ROLE_BLUEPRINTS.map((role) => ({
+        id: `catalog_${role.slug}`,
+        profileId: "catalog",
+        roleSlug: role.slug,
+        roleTitle: role.title,
+        category: role.category,
+        matchScore: 0,
+        readinessWeeks: 0,
+        salaryRange: role.salaryRange,
+        demandSignal: role.demandSignal,
+        matchedSkills: [],
+        gapSkills: role.requiredSkills.map((req) => ({
+          skill: req.name,
+          currentLevel: 0,
+          requiredLevel: req.requiredLevel,
+          priority: req.weight >= 1.3 ? "critical" : "high",
+        })),
+        targetDimensions: role.targetDimensions,
+        rationale: role.summary,
+        isTarget: false,
+        createdAt: "",
+      }));
+
   const [selectedSlug, setSelectedSlug] = useState(
-    matches.find((m) => m.isTarget)?.roleSlug ?? matches[0]?.roleSlug
+    displayTracks.find((m) => m.isTarget)?.roleSlug ?? displayTracks[0]?.roleSlug
   );
   const [demandFilter, setDemandFilter] = useState<string>("All");
 
   const filtered =
     demandFilter === "All"
-      ? matches
-      : matches.filter((m) => m.demandSignal === demandFilter);
+      ? displayTracks
+      : displayTracks.filter((m) => m.demandSignal === demandFilter);
 
   const selectedMatch =
-    matches.find((m) => m.roleSlug === selectedSlug) ?? matches[0];
+    displayTracks.find((m) => m.roleSlug === selectedSlug) ?? displayTracks[0];
 
   return (
     <div className="space-y-6 animate-rise">
@@ -106,12 +133,20 @@ export function TrajectoriesView({
                     </div>
 
                     <div className="text-right">
-                      <div className="font-mono-tabular text-2xl font-medium text-[#C84B31]">
-                        {match.matchScore}%
-                      </div>
-                      <div className="font-mono-tabular text-[11px] text-[#6E685C]">
-                        ~{match.readinessWeeks} weeks
-                      </div>
+                      {hasPersonalMatches ? (
+                        <>
+                          <div className="font-mono-tabular text-2xl font-medium text-[#C84B31]">
+                            {match.matchScore}%
+                          </div>
+                          <div className="font-mono-tabular text-[11px] text-[#6E685C]">
+                            ~{match.readinessWeeks} weeks
+                          </div>
+                        </>
+                      ) : (
+                        <span className="font-mono-tabular text-xs text-[#6E685C]">
+                          Catalog Track
+                        </span>
+                      )}
                     </div>
                   </div>
 

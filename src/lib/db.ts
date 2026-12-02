@@ -150,33 +150,22 @@ function seedIfEmpty(db: DatabaseSync) {
   const now = new Date().toISOString();
   const initialProfile: CareerProfile = {
     id: DEFAULT_PROFILE_ID,
-    fullName: "Elena Vance",
-    headline: "Senior Product-Minded Engineer exploring AI Systems & Architecture",
-    currentRole: "Senior Frontend Engineer",
-    yearsExperience: 6,
-    locationPref: "Hybrid · San Francisco / Remote",
-    targetCompensation: "$195k – $235k",
-    resumeText:
-      "6+ years building TypeScript, React, Next.js design systems and high-throughput web applications. Led component architecture migration across 4 product squads, improved Core Web Vitals LCP by 38%, and prototyped internal LLM workflow tools with structured outputs and SQL retrieval.",
-    skills: [
-      { name: "TypeScript", level: 5, category: "engineering" },
-      { name: "React / Next.js", level: 5, category: "engineering" },
-      { name: "Design Systems", level: 4, category: "design" },
-      { name: "System Architecture", level: 3, category: "engineering" },
-      { name: "LLM Orchestration", level: 3, category: "ai_data" },
-      { name: "Prompt & Eval Harnesses", level: 2, category: "ai_data" },
-      { name: "SQL & Vector Retrieval", level: 3, category: "ai_data" },
-      { name: "Product Discovery", level: 4, category: "product" },
-      { name: "Web Performance", level: 4, category: "engineering" },
-    ],
+    fullName: "",
+    headline: "",
+    currentRole: "",
+    yearsExperience: 0,
+    locationPref: "",
+    targetCompensation: "",
+    resumeText: "",
+    skills: [],
     dimensions: {
-      systems: 76,
-      product: 84,
-      analytics: 68,
-      leadership: 74,
-      craft: 90,
+      systems: 50,
+      product: 50,
+      analytics: 50,
+      leadership: 50,
+      craft: 50,
     },
-    workValues: ["High Autonomy", "Deep Craft", "User Impact", "Rapid Iteration"],
+    workValues: [],
     updatedAt: now,
   };
 
@@ -201,37 +190,30 @@ function seedIfEmpty(db: DatabaseSync) {
     now
   );
 
-  const matches = computeCareerMatches(initialProfile, "ai-product-engineer");
-  saveMatches(db, initialProfile.id, matches);
-
-  createRoadmapForRole(db, initialProfile.id, "ai-product-engineer", true);
-
-  const sessionId = "session_default";
   db.prepare(
     `INSERT INTO mentor_sessions (id, profile_id, title, mode, updated_at)
      VALUES (?, ?, ?, ?, ?)`
-  ).run(sessionId, initialProfile.id, "AI Product Transition Brief", "strategy", now);
+  ).run("session_default", initialProfile.id, "Career Advisor", "strategy", now);
+}
 
-  db.prepare(
-    `INSERT INTO mentor_messages (id, session_id, role, content, structured_json, created_at)
-     VALUES (?, ?, ?, ?, ?, ?)`
-  ).run(
-    "msg_seed_1",
-    sessionId,
-    "assistant",
-    "Your 6 years in TypeScript, React/Next.js, and Design Systems give you a clear edge for AI Product Engineering, where many ML-focused candidates lack production UX depth.\n\nThe fastest way to close your remaining gap is turning prompt work into measurable evaluation harnesses and hybrid retrieval benchmarks.",
-    JSON.stringify({
-      label: "Initial Dossier Calibration",
-      headline: "Primary Trajectory: AI Product Engineer (88% Readiness)",
-      bullets: [
-        "Core leverage: Production TypeScript + Product Discovery + Web Craft.",
-        "Critical gap to close: Prompt & Eval Harnesses (2/5 → 4/5 target).",
-        "First milestone queued: Build an Automated LLM Eval & Golden Dataset Harness.",
-      ],
-      nextAction: "Inspect your skill radar or ask for a tailored resume bullet upgrade.",
-    }),
-    now
-  );
+export function resetWorkspace(): {
+  profile: CareerProfile;
+  matches: CareerMatch[];
+  activeRoadmap: CareerRoadmap | null;
+  mentorSession: MentorSession;
+  interviews: MockInterviewRecord[];
+} {
+  const db = getDb();
+  db.prepare("DELETE FROM profiles WHERE id = ?").run(DEFAULT_PROFILE_ID);
+  seedIfEmpty(db);
+  const profile = getActiveProfile();
+  return {
+    profile,
+    matches: getMatches(profile.id),
+    activeRoadmap: getActiveRoadmap(profile.id),
+    mentorSession: getMentorSession(profile.id),
+    interviews: getMockInterviews(profile.id),
+  };
 }
 
 function saveMatches(
