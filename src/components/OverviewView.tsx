@@ -195,7 +195,7 @@ export function OverviewView({
 
           <div className="space-y-5">
             {targetMatch && (
-              <div className="grid grid-cols-3 gap-3 border-t border-b border-[#141311]/[0.08] py-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 border-t border-b border-[#141311]/[0.08] py-4">
                 <div>
                   <div className="text-[10px] uppercase tracking-[0.18em] text-[#6E685C]">
                     Readiness
@@ -212,11 +212,11 @@ export function OverviewView({
                     {targetMatch.readinessWeeks}w
                   </div>
                 </div>
-                <div>
+                <div className="col-span-2 sm:col-span-1">
                   <div className="text-[10px] uppercase tracking-[0.18em] text-[#6E685C]">
                     Market Band
                   </div>
-                  <div className="font-mono-tabular text-lg sm:text-xl font-medium text-[#2D5A43] mt-2">
+                  <div className="font-mono-tabular text-lg sm:text-xl font-medium text-[#2D5A43] mt-1 sm:mt-2">
                     {targetMatch.salaryRange}
                   </div>
                 </div>

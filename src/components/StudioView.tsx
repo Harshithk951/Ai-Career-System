@@ -80,6 +80,7 @@ export function StudioView({
   onSubmitInterview,
 }: StudioViewProps) {
   const [mode, setMode] = useState<MentorMode>(mentorSession.mode ?? "strategy");
+  const [mobilePanel, setMobilePanel] = useState<"advisor" | "interview">("advisor");
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
 
@@ -176,11 +177,37 @@ export function StudioView({
         </span>
       </div>
 
+      {/* Mobile Panel Switcher */}
+      <div className="grid grid-cols-2 gap-1.5 rounded-full bg-[#EAE4D8]/80 p-1 lg:hidden">
+        <button
+          type="button"
+          onClick={() => setMobilePanel("advisor")}
+          className={`rounded-full py-2 text-xs font-medium cursor-pointer transition-colors ${
+            mobilePanel === "advisor"
+              ? "bg-[#141311] text-[#F6F3EC]"
+              : "text-[#4A463E]"
+          }`}
+        >
+          Career Advisor
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobilePanel("interview")}
+          className={`rounded-full py-2 text-xs font-medium cursor-pointer transition-colors ${
+            mobilePanel === "interview"
+              ? "bg-[#141311] text-[#F6F3EC]"
+              : "text-[#4A463E]"
+          }`}
+        >
+          Mock Interviews
+        </button>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: Career Advisor */}
         <DoubleBezel
-          className="lg:col-span-7"
-          coreClassName="p-6 sm:p-8 flex flex-col gap-5"
+          className={`lg:col-span-7 ${mobilePanel === "advisor" ? "block" : "hidden lg:block"}`}
+          coreClassName="p-5 sm:p-8 flex flex-col gap-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#141311]/[0.08] pb-4">
             <div>
@@ -304,8 +331,8 @@ export function StudioView({
 
         {/* Right: Mock Interview STAR Rubric Studio */}
         <DoubleBezel
-          className="lg:col-span-5"
-          coreClassName="p-6 sm:p-8 space-y-5"
+          className={`lg:col-span-5 ${mobilePanel === "interview" ? "block" : "hidden lg:block"}`}
+          coreClassName="p-5 sm:p-8 space-y-5"
         >
           <div className="flex items-center justify-between gap-3">
             <div>

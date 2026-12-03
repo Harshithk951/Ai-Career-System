@@ -293,7 +293,7 @@ export function DossierView({
             </div>
 
             {/* Add Skill Bar */}
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
               <input
                 type="text"
                 value={newSkillName}
@@ -306,42 +306,44 @@ export function DossierView({
                 }}
                 placeholder="Add skill (e.g., Python & PyTorch, System Architecture)"
                 aria-label="New skill name"
-                className="flex-1 min-w-[180px] rounded-full bg-[#F6F3EC] px-4 py-2 text-xs text-[#141311] ring-1 ring-[#141311]/10 focus:outline-none focus:ring-2 focus:ring-[#C84B31]"
+                className="w-full sm:flex-1 sm:min-w-[180px] rounded-full bg-[#F6F3EC] px-4 py-2.5 sm:py-2 text-sm sm:text-xs text-[#141311] ring-1 ring-[#141311]/10 focus:outline-none focus:ring-2 focus:ring-[#C84B31]"
               />
-              <select
-                value={newSkillCategory}
-                onChange={(e) =>
-                  setNewSkillCategory(e.target.value as SkillEntry["category"])
-                }
-                aria-label="Skill category"
-                className="rounded-full bg-[#F6F3EC] px-3 py-2 text-xs text-[#141311] ring-1 ring-[#141311]/10"
-              >
-                <option value="engineering">Engineering</option>
-                <option value="ai_data">AI & Data</option>
-                <option value="product">Product</option>
-                <option value="design">Design</option>
-                <option value="leadership">Leadership</option>
-              </select>
-              <select
-                value={newSkillLevel}
-                onChange={(e) => setNewSkillLevel(Number(e.target.value))}
-                aria-label="Skill proficiency level"
-                className="rounded-full bg-[#F6F3EC] px-3 py-2 text-xs font-mono-tabular text-[#141311] ring-1 ring-[#141311]/10"
-              >
-                {[1, 2, 3, 4, 5].map((lvl) => (
-                  <option key={lvl} value={lvl}>
-                    Lvl {lvl}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                onClick={handleAddSkill}
-                aria-label="Add skill"
-                className="w-9 h-9 rounded-full bg-[#141311] text-[#F6F3EC] flex items-center justify-center cursor-pointer hover:bg-[#C84B31] transition-colors"
-              >
-                <PlusIcon className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-2">
+                <select
+                  value={newSkillCategory}
+                  onChange={(e) =>
+                    setNewSkillCategory(e.target.value as SkillEntry["category"])
+                  }
+                  aria-label="Skill category"
+                  className="flex-1 sm:flex-none rounded-full bg-[#F6F3EC] px-3 py-2.5 sm:py-2 text-xs text-[#141311] ring-1 ring-[#141311]/10"
+                >
+                  <option value="engineering">Engineering</option>
+                  <option value="ai_data">AI & Data</option>
+                  <option value="product">Product</option>
+                  <option value="design">Design</option>
+                  <option value="leadership">Leadership</option>
+                </select>
+                <select
+                  value={newSkillLevel}
+                  onChange={(e) => setNewSkillLevel(Number(e.target.value))}
+                  aria-label="Skill proficiency level"
+                  className="rounded-full bg-[#F6F3EC] px-3 py-2.5 sm:py-2 text-xs font-mono-tabular text-[#141311] ring-1 ring-[#141311]/10"
+                >
+                  {[1, 2, 3, 4, 5].map((lvl) => (
+                    <option key={lvl} value={lvl}>
+                      Lvl {lvl}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={handleAddSkill}
+                  aria-label="Add skill"
+                  className="w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-[#141311] text-[#F6F3EC] flex items-center justify-center shrink-0 cursor-pointer hover:bg-[#C84B31] transition-colors"
+                >
+                  <PlusIcon className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             <div className="space-y-2.5 max-h-[290px] overflow-y-auto pr-1">
@@ -353,7 +355,7 @@ export function DossierView({
               {skills.map((skill, idx) => (
                 <div
                   key={`${skill.name}-${idx}`}
-                  className="flex items-center justify-between gap-3 rounded-xl bg-[#F6F3EC]/85 px-3.5 py-2.5 border border-[#141311]/[0.06]"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 rounded-xl bg-[#F6F3EC]/85 px-3.5 py-3 sm:py-2.5 border border-[#141311]/[0.06]"
                 >
                   <div className="min-w-0">
                     <div className="text-sm font-medium text-[#141311] truncate">
@@ -364,14 +366,14 @@ export function DossierView({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    <div className="flex items-center gap-1" role="group" aria-label={`${skill.name} proficiency`}>
+                  <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                    <div className="flex items-center gap-1.5 sm:gap-1" role="group" aria-label={`${skill.name} proficiency`}>
                       {[1, 2, 3, 4, 5].map((lvl) => (
                         <button
                           key={lvl}
                           type="button"
                           onClick={() => handleSkillLevel(idx, lvl)}
-                          className={`w-6 h-6 rounded-full font-mono-tabular text-[11px] cursor-pointer transition-colors ${
+                          className={`w-8 h-8 sm:w-6 sm:h-6 rounded-full font-mono-tabular text-xs sm:text-[11px] cursor-pointer transition-colors ${
                             skill.level >= lvl
                               ? "bg-[#141311] text-[#F6F3EC]"
                               : "bg-[#EAE4D8] text-[#6E685C] hover:bg-[#DFD7C8]"
@@ -385,9 +387,9 @@ export function DossierView({
                       type="button"
                       onClick={() => handleRemoveSkill(idx)}
                       aria-label={`Remove ${skill.name}`}
-                      className="p-1.5 text-[#6E685C] hover:text-[#C84B31] cursor-pointer"
+                      className="w-8 h-8 sm:w-auto sm:h-auto sm:p-1.5 flex items-center justify-center text-[#6E685C] hover:text-[#C84B31] cursor-pointer"
                     >
-                      <TrashIcon className="w-3.5 h-3.5" />
+                      <TrashIcon className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                     </button>
                   </div>
                 </div>

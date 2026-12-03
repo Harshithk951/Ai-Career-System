@@ -26,9 +26,9 @@ export function DoubleBezel({
       : "bg-[#FDFCF9] text-[#141311] shadow-[inset_0_1px_0_rgba(255,255,255,0.95)]";
 
   return (
-    <div className={`rounded-[1.75rem] p-1.5 ${outerStyle} ${className}`}>
+    <div className={`rounded-[1.35rem] sm:rounded-[1.75rem] p-1 sm:p-1.5 ${outerStyle} ${className}`}>
       <div
-        className={`rounded-[calc(1.75rem-0.375rem)] h-full ${innerStyle} ${coreClassName}`}
+        className={`rounded-[calc(1.35rem-0.25rem)] sm:rounded-[calc(1.75rem-0.375rem)] h-full ${innerStyle} ${coreClassName}`}
       >
         {children}
       </div>

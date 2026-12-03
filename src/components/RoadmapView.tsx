@@ -192,7 +192,7 @@ export function RoadmapView({
                     </div>
 
                     {/* Status Controls */}
-                    <div className="flex sm:flex-col gap-1.5 shrink-0">
+                    <div className="grid grid-cols-3 sm:flex sm:flex-col gap-1.5 shrink-0 w-full sm:w-auto">
                       {(["todo", "in_progress", "done"] as MilestoneStatus[]).map(
                         (st) => {
                           const active = ms.status === st;
@@ -202,7 +202,7 @@ export function RoadmapView({
                               type="button"
                               disabled={updatingId === ms.id}
                               onClick={() => onUpdateMilestone(ms.id, st)}
-                              className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
+                              className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3 sm:px-3.5 py-2 sm:py-1.5 text-xs font-medium cursor-pointer transition-colors ${
                                 active
                                   ? st === "done"
                                     ? "bg-[#2D5A43] text-[#FDFCF9]"
